@@ -84,8 +84,8 @@ Open a new terminal afterwards so the PATH change takes effect. Check with `pyth
 It is not on PyPI yet, so install it from a clone of this repository:
 
 ```bash
-git clone <your-repo-url> data-quality-monitor
-cd data-quality-monitor
+git clone https://github.com/AWeebTaku/Data-Quality-Monitor.git
+cd Data-Quality-Monitor
 pipx install .                 # to also read PostgreSQL tables:  pipx install ".[pg]"
 dqm --help
 ```
@@ -193,8 +193,8 @@ Close and reopen PowerShell afterwards. The PostgreSQL installer asks for a pass
 ### 2. Get the code and install it
 
 ```bash
-git clone <your-repo-url> data-quality-monitor
-cd data-quality-monitor
+git clone https://github.com/AWeebTaku/Data-Quality-Monitor.git
+cd Data-Quality-Monitor
 uv sync                       # creates .venv and installs everything the service and tests need
 cd web && npm install && cd ..
 ```
@@ -449,4 +449,4 @@ BRIEF.md      the original project brief
 
 ## License
 
-[MIT](LICENSE). Replace the copyright holder in `LICENSE` with your name or organization before publishing.
+[MIT](LICENSE)
