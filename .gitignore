@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Node / Next.js (web/ and e2e/)
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# Output the tools write
+dqm_state.json
+dqm_state.json.*
+e2e/shots/
+
+# Secrets and local configuration (never commit these)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Operating system and editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Claude Code session marker
+.claude_session

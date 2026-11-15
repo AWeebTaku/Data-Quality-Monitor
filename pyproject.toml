@@ -1,0 +1,30 @@
+[project]
+name = "dqm"
+version = "0.1.0"
+description = "Checks recurring datasets for missing values, duplicates, schema changes, stale data, volume changes, drift and rule violations."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+# Lean on purpose: this is what runs inside a customer's environment (`pip install .`, or `pipx install .`). The hosted service needs more.
+dependencies = ["polars", "numpy", "pyarrow"]
+
+[project.optional-dependencies]
+pg = ["psycopg[binary]>=3.3.8"]  # read a PostgreSQL table with --pg-table
+server = ["psycopg[binary]>=3.3.8", "fastapi>=0.162.2", "python-multipart>=0.0.33", "uvicorn>=0.54.0", "cryptography>=50.0.2"]  # dqm-worker, dqm-admin, the API
+[project.scripts]
+dqm = "dqm.cli:main"
+dqm-worker = "dqm.worker:main"
+dqm-admin = "dqm.admin:main"
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+[tool.hatch.build.targets.wheel]
+packages = ["dqm"]
+[dependency-groups]
+dev = [
+    "psycopg[binary]>=3.3.8", "fastapi>=0.162.2", "python-multipart>=0.0.33", "uvicorn>=0.54.0", "cryptography>=50.0.2",  # = the server extra
+    "httpx>=0.28.1",
+    "pgserver>=0.1.4",
+    "pytest",
+]
