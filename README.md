@@ -1,5 +1,9 @@
 # Data Quality Monitor
 
+<!-- badges:start -->
+[![License](https://img.shields.io/badge/license-MIT-green)](https://github.com/AWeebTaku/Data-Quality-Monitor/blob/main/LICENSE) ![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white) ![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white) ![Next.js](https://img.shields.io/badge/Next.js-000000?logo=nextdotjs&logoColor=white)
+<!-- badges:end -->
+
 Checks datasets that arrive again and again (daily exports, nightly loads, a table that changes) and tells you when something
 looks wrong: missing values, duplicate records, a column that changed type, data that stopped arriving, a sudden drop in rows, a
 shifted distribution, or values that break your own rules. It is built for small analytics teams that do not need an enterprise
