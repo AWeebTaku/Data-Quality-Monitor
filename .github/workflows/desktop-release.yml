@@ -1,0 +1,99 @@
+name: Desktop app release
+
+# Push a tag such as desktop-v0.1.0 to build the desktop app for every platform and attach the installers to a DRAFT release.
+# Review the draft, then publish it. The landing page's download section links to the latest published release.
+#
+#   Windows ........ .msi and .exe (NSIS)
+#   macOS .......... .dmg, one universal build for Apple silicon and Intel
+#   Debian/Ubuntu .. .deb          Fedora/RHEL .. .rpm          any Linux .. .AppImage
+#   Arch ........... .pkg.tar.zst (built inside an Arch container)
+on:
+  push:
+    tags: ["desktop-v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04      # oldest supported glibc and WebKitGTK 4.1, so the .deb/.rpm/.AppImage run on current distributions
+            args: ""
+          - os: macos-latest
+            args: "--target universal-apple-darwin"
+          - os: windows-latest
+            args: ""
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Linux build packages
+        if: startsWith(matrix.os, 'ubuntu')
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential libssl-dev libayatana-appindicator3-dev librsvg2-dev patchelf
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - name: React frontend
+        working-directory: desktop
+        run: |
+          npm ci
+          npm test
+          npm run build
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ startsWith(matrix.os, 'macos') && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri
+      - name: Unit tests
+        working-directory: desktop/src-tauri
+        run: cargo test
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: desktop
+          tagName: ${{ github.ref_name }}
+          releaseName: "Data Quality Monitor desktop ${{ github.ref_name }}"
+          releaseBody: "Installers for Windows, macOS and Linux (.deb, .rpm, .AppImage, Arch package). The app checks what your computer needs and installs the rest."
+          releaseDraft: true
+          args: ${{ matrix.args }}
+
+  arch:
+    needs: build            # the draft release exists by now
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - name: Tools
+        run: pacman -Syu --noconfirm base-devel git rust nodejs npm webkit2gtk-4.1 gtk3 openssl sudo
+      - uses: actions/checkout@v4
+      - name: Build the package
+        run: |
+          useradd -m builder
+          chown -R builder:builder "$GITHUB_WORKSPACE"
+          cd packaging/arch
+          sudo -u builder env DQM_SRC="$GITHUB_WORKSPACE" makepkg --nodeps --noconfirm
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arch-package
+          path: packaging/arch/*.pkg.tar.zst
+
+  attach-arch:
+    needs: arch
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: arch-package
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          draft: true
+          files: "*.pkg.tar.zst"

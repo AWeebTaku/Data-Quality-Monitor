@@ -1,0 +1,42 @@
+# Maintainer: AWeebTaku
+# Builds the desktop app. Two modes:
+#   makepkg                                  downloads the tagged source (what an AUR package would do)
+#   DQM_SRC=/path/to/clone makepkg           builds that checkout instead (what the release workflow does)
+pkgname=dqm-desktop
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Set up and run Data Quality Monitor from a desktop window"
+arch=('x86_64')
+url="https://github.com/AWeebTaku/Data-Quality-Monitor"
+license=('MIT')
+depends=('webkit2gtk-4.1' 'gtk3' 'openssl')
+makedepends=('rust' 'cargo' 'nodejs' 'npm')
+# Arch's default makepkg.conf enables LTO for C code, which rust-lld cannot link (ring fails with undefined symbols)
+options=('!lto' '!debug')
+if [ -z "${DQM_SRC:-}" ]; then
+  source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/desktop-v$pkgver.tar.gz")
+  sha256sums=('SKIP')
+  _root() { echo "$srcdir/Data-Quality-Monitor-desktop-v$pkgver"; }
+else
+  source=()
+  sha256sums=()
+  _root() { echo "$DQM_SRC"; }
+fi
+
+build() {
+  # the React frontend is built first: the Rust build embeds desktop/dist
+  cd "$(_root)/desktop"
+  npm ci
+  npm run build
+  cd src-tauri
+  # custom-protocol makes the window load the bundled pages instead of a dev server
+  cargo build --release --locked --features tauri/custom-protocol
+}
+
+package() {
+  local root; root="$(_root)"
+  install -Dm755 "$root/desktop/src-tauri/target/release/dqm-desktop" "$pkgdir/usr/bin/dqm-desktop"
+  install -Dm644 "$root/packaging/linux/dqm-desktop.desktop" "$pkgdir/usr/share/applications/dqm-desktop.desktop"
+  install -Dm644 "$root/brand/mark.svg" "$pkgdir/usr/share/icons/hicolor/scalable/apps/dqm-desktop.svg"
+  install -Dm644 "$root/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

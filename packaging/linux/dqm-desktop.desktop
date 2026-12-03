@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Data Quality Monitor
+Comment=Set up and run Data Quality Monitor
+Exec=dqm-desktop
+Icon=dqm-desktop
+Terminal=false
+Categories=Development;Utility;
