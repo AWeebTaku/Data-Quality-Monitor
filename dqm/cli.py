@@ -6,6 +6,18 @@ from .core import CheckError, check, load
 KEEP = 60  # profiles kept in the local state file: all the checks ever look at (the server keeps the same window)
 
 
+EPILOG = """examples:
+  dqm orders.csv                                  check a file; history is kept in dqm_state.json next to where you run it
+  dqm orders.parquet --key order_id --ts-col created_at --max-age-hours 24
+  DQM_PG_DSN=postgresql://readonly@host/db dqm --pg-table public.orders
+  dqm orders.csv --rules rules.json --json        value rules, machine-readable output
+runner mode (data stays on this machine; only the result is uploaded):
+  DQM_API_KEY=<team key> dqm orders.csv --server https://dqm.example.com --dataset 7
+  add --dry-run to print exactly what would be sent and send nothing
+environment: DQM_PG_DSN (PostgreSQL connection string), DQM_API_KEY (team key), DQM_DEBUG=1 (show tracebacks)
+exit status: 0 = checks passed, 1 = checks found issues, 2 = the tool could not run"""
+
+
 def fail(msg: str):
     print(f"dqm: error: {msg}", file=sys.stderr)
     sys.exit(2)
@@ -75,7 +87,8 @@ def main():
 
 
 def run():
-    a = argparse.ArgumentParser(prog="dqm", description="Run data quality checks on a CSV/Parquet file or a PostgreSQL table.")
+    a = argparse.ArgumentParser(prog="dqm", description="Run data quality checks on a CSV/Parquet file or a PostgreSQL table.",
+                                formatter_class=argparse.RawDescriptionHelpFormatter, epilog=EPILOG)
     a.add_argument("file", nargs="?", help="CSV or Parquet file (or use --pg-table)")
     a.add_argument("--pg-table", help="read this table instead (connection string from env DQM_PG_DSN, read-only session)")
     a.add_argument("--row-limit", type=int, default=100_000)

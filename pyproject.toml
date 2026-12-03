@@ -15,6 +15,7 @@ server = ["psycopg[binary]>=3.3.8", "fastapi>=0.162.2", "python-multipart>=0.0.3
 [project.scripts]
 dqm = "dqm.cli:main"
 dqm-worker = "dqm.worker:main"
+dqm-api = "dqm.api:serve"
 dqm-admin = "dqm.admin:main"
 [build-system]
 requires = ["hatchling"]

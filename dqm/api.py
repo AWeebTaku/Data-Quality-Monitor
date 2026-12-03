@@ -8,11 +8,12 @@ from fastapi.responses import JSONResponse
 from psycopg.rows import dict_row
 import polars as pl
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
-from . import alerts, crypt, isolated, limits
+from . import alerts, crypt, envfile, isolated, limits
 from .core import MAX_COLUMNS, REF_RUNS, CheckError, check, load
 from .mail import send
 from .pg import DEFAULT_TIMEOUT_S, UnsafeSource, estimate, fetch_with_info, safe_dsn
 
+envfile.load()  # settings from ./.env, if there is one (see README step 4)
 
 MAX_ROW_LIMIT = 1_000_000  # most rows one hosted run may read
 GRACE = 1.5  # ponytail: flat 50% slack on the expected cadence; per-dataset grace if feeds jitter more
@@ -55,7 +56,10 @@ def init_schema():
 
 
 def db():
-    return psycopg.connect(os.environ["DQM_DB_DSN"], row_factory=dict_row, autocommit=True)
+    dsn = os.environ.get("DQM_DB_DSN")
+    if not dsn:
+        raise RuntimeError('DQM_DB_DSN is not set: put it in a .env file in the project folder (cp .env.example .env) and run from that folder')
+    return psycopg.connect(dsn, row_factory=dict_row, autocommit=True)
 
 
 @asynccontextmanager
@@ -630,3 +634,13 @@ def alerts_unsubscribe(t: Token, request: Request):
     if not email:
         raise HTTPException(400, "this link is invalid")
     return {"email": email}
+
+
+def serve():
+    """`dqm-api`: start the API (the desktop app uses this; from a clone you can also run `uvicorn dqm.api:app`)."""
+    import argparse
+    import uvicorn
+    a = argparse.ArgumentParser(prog="dqm-api", description="Run the Data Quality Monitor API. Settings come from the environment or a .env file in the current folder.")
+    a.add_argument("--host", default="127.0.0.1"); a.add_argument("--port", type=int, default=8000)
+    o = a.parse_args()
+    uvicorn.run(app, host=o.host, port=o.port)
