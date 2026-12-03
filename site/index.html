@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data Quality Monitor: know when your data goes wrong</title>
+<meta name="description" content="Open-source checks for datasets that arrive again and again. Flags missing values, duplicates, schema changes, drift and broken rules. Desktop app and command-line tool.">
+<meta name="theme-color" content="#0d6471">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://aweebtaku.github.io/Data-Quality-Monitor/">
+<meta property="og:title" content="Data Quality Monitor">
+<meta property="og:description" content="Know when your data goes wrong. Open-source checks for datasets that arrive again and again.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://aweebtaku.github.io/Data-Quality-Monitor/">
+<meta property="og:image" content="https://aweebtaku.github.io/Data-Quality-Monitor/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<!-- Content is visible without script. This flag only lets the CSS hide reveal targets until they scroll into view. -->
+<script>document.documentElement.classList.add("js")</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="progress" aria-hidden="true"></div>
+<div id="top-sentinel" aria-hidden="true"></div>
+
+<header class="nav" id="nav">
+  <a class="brand" href="#top" aria-label="Data Quality Monitor, back to top">
+    <svg class="mark" viewBox="0 0 1024 1024" width="28" height="28" aria-hidden="true">
+      <rect x="48" y="48" width="928" height="928" rx="212" fill="#0d6471"/>
+      <rect class="b b1" x="232" y="500" width="96" height="300" rx="26" fill="#fff"/>
+      <rect class="b b2" x="392" y="420" width="96" height="380" rx="26" fill="#fff"/>
+      <rect class="b b3" x="552" y="460" width="96" height="340" rx="26" fill="#fff"/>
+      <rect class="b b4" x="712" y="470" width="96" height="330" rx="26" fill="#fff" fill-opacity=".26"/>
+      <circle class="dot" cx="760" cy="300" r="58" fill="#8fe0ea"/>
+    </svg>
+    Data Quality Monitor
+  </a>
+  <nav aria-label="Sections">
+    <a href="#checks" data-link="checks">Checks</a>
+    <a href="#ways" data-link="ways">Ways to run it</a>
+    <a href="#runner" data-link="runner">Privacy</a>
+    <a class="btn small" href="#download">Download</a>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="hero wrap">
+    <div class="hero-copy">
+      <h1 aria-label="Know when your data goes wrong">
+        <span class="w" style="--i:0" aria-hidden="true">Know</span> <span class="w" style="--i:1" aria-hidden="true">when</span>
+        <span class="w" style="--i:2" aria-hidden="true">your</span> <span class="w" style="--i:3" aria-hidden="true">data</span>
+        <span class="w" style="--i:4" aria-hidden="true">goes</span> <span class="w" style="--i:5" aria-hidden="true">wrong</span>
+      </h1>
+      <p class="lead enter" style="--i:6">Checks the datasets that arrive every day and flags missing values, duplicates, schema changes and drift.</p>
+      <div class="actions enter" style="--i:7">
+        <a class="btn" href="#download">Download<i class="i i-arrow-right" aria-hidden="true"></i></a>
+        <a class="btn ghost" href="https://github.com/AWeebTaku/Data-Quality-Monitor">View on GitHub</a>
+      </div>
+    </div>
+    <div class="shot enter-shot" id="tilt">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="img/app-datasets-dark.png">
+        <img src="img/app-datasets-light.png" width="1560" height="1050" fetchpriority="high" alt="The Datasets page of the desktop app: five datasets with their last run and any issues found, such as a null rate of 4.2% where 0.3% is usual.">
+      </picture>
+    </div>
+  </section>
+
+  <section id="checks" class="wrap checks">
+    <h2 class="reveal">Seven checks, five learned from your history</h2>
+    <p class="lead reveal">Thresholds adapt as runs build up. A new dataset starts with conservative fixed limits and switches to adaptive ones after five runs.</p>
+    <div class="cols">
+      <div>
+        <h3 class="reveal">Learned from past runs</h3>
+        <dl data-stagger>
+          <div class="reveal"><dt>Missing values</dt><dd>A column's share of empty values jumps above its usual range.</dd></div>
+          <div class="reveal"><dt>Duplicates</dt><dd>The share of repeated records rises, by your key columns or by whole row.</dd></div>
+          <div class="reveal"><dt>Schema</dt><dd>A column was added, removed or changed type.</dd></div>
+          <div class="reveal"><dt>Volume</dt><dd>The row count is far outside its usual range.</dd></div>
+          <div class="reveal"><dt>Drift</dt><dd>A numeric column's distribution moved compared with the last 14 runs.</dd></div>
+        </dl>
+      </div>
+      <div>
+        <h3 class="reveal">Rules you write</h3>
+        <dl data-stagger>
+          <div class="reveal"><dt>Freshness</dt><dd>The newest timestamp is older than you allow.</dd></div>
+          <div class="reveal"><dt>Value rules</dt><dd>Values break a minimum, a maximum, an allowed list or a pattern.</dd></div>
+        </dl>
+        <p class="note reveal">Detection is measured, not promised. A 0.25 standard deviation shift is caught every time in 200 generated runs, and false alarms fall to about 0% after 12 runs. <a href="https://github.com/AWeebTaku/Data-Quality-Monitor/blob/main/eval/RESULTS.md">Read the evaluation</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="ways" class="wrap ways">
+    <h2 class="reveal">Use the app, or stay in the terminal</h2>
+    <p class="lead reveal">Both run the same checks. Pick the one that suits the machine.</p>
+    <div class="pair">
+      <article class="reveal">
+        <h3>The desktop app</h3>
+        <p>Checks what your computer needs, installs it, sets up PostgreSQL, starts the service and manages your datasets. Teammates can look at results through a read-only web page you share on your network.</p>
+        <div class="switcher" data-switcher>
+          <div class="tabs" role="tablist" aria-label="Pages of the app">
+            <button role="tab" id="t-overview" aria-controls="p-overview" aria-selected="true">Overview</button>
+            <button role="tab" id="t-datasets" aria-controls="p-datasets" aria-selected="false" tabindex="-1">Datasets</button>
+            <button role="tab" id="t-cli" aria-controls="p-cli" aria-selected="false" tabindex="-1">Command line</button>
+          </div>
+          <div class="stage">
+            <picture class="slide on" id="p-overview" role="tabpanel" aria-labelledby="t-overview">
+              <source media="(prefers-color-scheme: dark)" srcset="img/app-overview-dark.png">
+              <img src="img/app-overview-light.png" width="1560" height="1050" loading="lazy" alt="The Overview page of the desktop app with every setup step marked done and the service running.">
+            </picture>
+            <picture class="slide" id="p-datasets" role="tabpanel" aria-labelledby="t-datasets" hidden>
+              <source media="(prefers-color-scheme: dark)" srcset="img/app-datasets-dark.png">
+              <img src="img/app-datasets-light.png" width="1560" height="1050" loading="lazy" alt="The Datasets page of the desktop app listing five datasets with their latest results.">
+            </picture>
+            <picture class="slide" id="p-cli" role="tabpanel" aria-labelledby="t-cli" hidden>
+              <source media="(prefers-color-scheme: dark)" srcset="img/app-cli-dark.png">
+              <img src="img/app-cli-light.png" width="1560" height="1050" loading="lazy" alt="The Command line page of the desktop app showing the built-in help of the dqm tool.">
+            </picture>
+          </div>
+        </div>
+      </article>
+      <article class="reveal" style="--d:120ms">
+        <h3>The command line</h3>
+        <p>One small tool with no web stack. It reads a file or a PostgreSQL table, prints what is wrong and exits non-zero, so it fits cron and CI.</p>
+        <div class="codeblock" data-run>
+          <button class="copy" data-copy="dqm orders.parquet --key order_id --ts-col created_at --max-age-hours 24" aria-label="Copy the command"><i class="i i-copy" aria-hidden="true"></i><span>Copy</span></button>
+<pre><code><span class="ln" style="--i:0">$ dqm orders.parquet --key order_id \</span>
+<span class="ln" style="--i:1">      --ts-col created_at --max-age-hours 24</span>
+<span class="ln out" style="--i:3">missing: 'amount' null rate 4.2% (usually 0.3%)</span>
+<span class="ln out" style="--i:4">volume: 9,764 rows, expected about 12,900</span>
+<span class="ln" style="--i:6">$ echo $?</span>
+<span class="ln out" style="--i:7">1</span></code></pre>
+        </div>
+        <p>Install it from a clone, or from the app's Install page. Its help is built in: <code>dqm --help</code>.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="runner" class="wrap runner">
+    <div class="runner-main reveal">
+      <h2>Your data stays where it is</h2>
+      <p class="lead">Run the checks on your own machine and send only the result to the service. Connection strings and cell values never leave.</p>
+      <div class="codeblock">
+        <button class="copy" data-copy="export DQM_API_KEY=<team key>&#10;export DQM_PG_DSN=postgresql://readonly@host/db&#10;dqm --pg-table public.orders --server https://dqm.example.com --dataset 7" aria-label="Copy the commands"><i class="i i-copy" aria-hidden="true"></i><span>Copy</span></button>
+<pre><code>$ export DQM_API_KEY=&lt;team key&gt;
+$ export DQM_PG_DSN=postgresql://readonly@host/db
+$ dqm --pg-table public.orders \
+      --server https://dqm.example.com --dataset 7</code></pre>
+      </div>
+      <p>Add <code>--dry-run</code> to print exactly what would be sent, and nothing else happens.</p>
+    </div>
+    <div class="runner-side reveal" style="--d:140ms">
+      <h3>Sent</h3>
+      <p>Column names and types, row count, duplicate rate, each column's share of empty values, a 50-point sketch of numeric distributions, and the issue messages.</p>
+      <h3>Never sent</h3>
+      <p>Cell values, text contents and your database connection string.</p>
+    </div>
+  </section>
+
+  <section id="download" class="wrap download">
+    <h2 class="reveal">Download the app</h2>
+    <p class="lead reveal">Installers for Windows, macOS and the common Linux families. The app checks your system and installs what is missing.</p>
+    <p class="detect note" id="detect" hidden></p>
+    <div class="platforms" data-stagger>
+      <a class="reveal" href="https://github.com/AWeebTaku/Data-Quality-Monitor/releases/latest" data-os="windows"><b>Windows</b><span>.msi or .exe installer</span><small>64-bit installer</small></a>
+      <a class="reveal" href="https://github.com/AWeebTaku/Data-Quality-Monitor/releases/latest" data-os="mac"><b>macOS</b><span>.dmg, Apple silicon and Intel</span><small>One build for both chip types</small></a>
+      <a class="reveal" href="https://github.com/AWeebTaku/Data-Quality-Monitor/releases/latest" data-os="linux"><b>Debian and Ubuntu</b><span>.deb</span><small><code>sudo apt install ./name.deb</code></small></a>
+      <a class="reveal" href="https://github.com/AWeebTaku/Data-Quality-Monitor/releases/latest" data-os="linux"><b>Fedora and RHEL</b><span>.rpm</span><small><code>sudo dnf install ./name.rpm</code></small></a>
+      <a class="reveal" href="https://github.com/AWeebTaku/Data-Quality-Monitor/releases/latest" data-os="linux"><b>Arch</b><span>.pkg.tar.zst</span><small><code>sudo pacman -U ./name.pkg.tar.zst</code></small></a>
+      <a class="reveal" href="https://github.com/AWeebTaku/Data-Quality-Monitor/releases/latest" data-os="linux"><b>Any other Linux</b><span>.AppImage</span><small><code>chmod +x name.AppImage</code></small></a>
+    </div>
+    <p class="note reveal">Builds come from the release page. Each one is made by the project's own workflow from the tagged source.</p>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span class="brand"><img src="img/mark.svg" alt="" width="22" height="22">Data Quality Monitor</span>
+    <span>MIT licensed. <a href="https://github.com/AWeebTaku/Data-Quality-Monitor">Source on GitHub</a> · <a href="https://github.com/AWeebTaku/Data-Quality-Monitor#readme">Setup guide</a> · <a href="https://github.com/AWeebTaku/Data-Quality-Monitor/releases">All releases</a></span>
+  </div>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
