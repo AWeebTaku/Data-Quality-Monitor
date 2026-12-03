@@ -19,6 +19,20 @@ out/
 next-env.d.ts
 *.tsbuildinfo
 
+# Desktop app (desktop/src-tauri/.gitignore also ignores its own target/ and gen/)
+desktop/src-tauri/target/
+desktop/src-tauri/gen/
+
+# Packages and installers built locally or by the release workflow
+packaging/arch/src/
+packaging/arch/pkg/
+*.pkg.tar.zst
+*.AppImage
+*.deb
+*.rpm
+*.msi
+*.dmg
+
 # Output the tools write
 dqm_state.json
 dqm_state.json.*
@@ -31,6 +45,9 @@ e2e/shots/
 *.pem
 *.key
 
+# Logs
+*.log
+
 # Operating system and editors
 .DS_Store
 Thumbs.db
@@ -38,5 +55,6 @@ Thumbs.db
 .vscode/
 *.swp
 
-# Claude Code session marker
+# Claude Code
+.claude/
 .claude_session

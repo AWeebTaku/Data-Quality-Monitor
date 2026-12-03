@@ -6,8 +6,26 @@ readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.11"
+keywords = ["data-quality", "data-observability", "data-validation", "data-monitoring", "drift-detection", "postgresql", "parquet", "csv", "cli"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Information Technology",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Topic :: Database",
+  "Topic :: Software Development :: Quality Assurance",
+]
 # Lean on purpose: this is what runs inside a customer's environment (`pip install .`, or `pipx install .`). The hosted service needs more.
 dependencies = ["polars", "numpy", "pyarrow"]
+
+[project.urls]
+Homepage = "https://aweebtaku.github.io/Data-Quality-Monitor/"
+Repository = "https://github.com/AWeebTaku/Data-Quality-Monitor"
+Releases = "https://github.com/AWeebTaku/Data-Quality-Monitor/releases"
+Issues = "https://github.com/AWeebTaku/Data-Quality-Monitor/issues"
 
 [project.optional-dependencies]
 pg = ["psycopg[binary]>=3.3.8"]  # read a PostgreSQL table with --pg-table
@@ -29,3 +47,6 @@ dev = [
     "pgserver>=0.1.4",
     "pytest",
 ]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
