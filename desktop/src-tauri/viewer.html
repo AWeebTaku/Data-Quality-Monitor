@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data Quality Monitor</title>
+<style>
+:root { color-scheme: light dark; --bg:#f6f7f8; --card:#fff; --ink:#1c2326; --mute:#5d6b70; --line:#d9dfe1; --accent:#0f626e; --bad:#c0492f; --good:#2e9e5b; }
+@media (prefers-color-scheme: dark) { :root { --bg:#14181a; --card:#1d2326; --ink:#e7ecee; --mute:#97a5aa; --line:#2e373b; --accent:#3fb3c2; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.45 system-ui, sans-serif; }
+header { padding:12px 20px; background:var(--card); border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:baseline; }
+h1 { font-size:16px; margin:0; } h2 { font-size:14px; margin:0 0 8px; }
+main { max-width:900px; margin:16px auto; padding:0 16px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:14px 16px; margin-bottom:12px; }
+table { width:100%; border-collapse:collapse; } th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+tr.click { cursor:pointer; } tr.click:hover { background:var(--bg); }
+.badge { font-size:11px; padding:1px 7px; border-radius:10px; border:1px solid var(--line); margin-right:4px; }
+.bad { color:var(--bad); border-color:var(--bad); } .good { color:var(--good); border-color:var(--good); }
+.mut { color:var(--mute); font-size:12px; }
+input, button { font:inherit; padding:6px 10px; border:1px solid var(--line); border-radius:5px; background:var(--bg); color:var(--ink); }
+button { background:var(--accent); color:#fff; border-color:var(--accent); cursor:pointer; } button.ghost { background:none; color:var(--ink); border-color:var(--line); }
+</style>
+</head>
+<body>
+<header><h1>Data Quality Monitor</h1><span class="mut" id="stamp">read-only view</span></header>
+<main id="main"></main>
+<script>
+const main = document.getElementById("main");
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const when = (t) => (t ? new Date(t).toLocaleString() : "never");
+const result = (r) => r.error ? `<span class="badge bad">error</span> ${esc(r.error)}` : r.issues?.length ? r.issues.map((i) => `<div><span class="badge bad">issue</span> ${esc(i)}</div>`).join("") : `<span class="badge good">OK</span>`;
+let code = sessionStorage.getItem("code") || "", current = null;
+
+async function get(path) {
+  const r = await fetch("/data" + path, { headers: { "x-viewer-code": code } });
+  if (r.status === 401) { sessionStorage.removeItem("code"); code = ""; throw new Error("auth"); }
+  if (!r.ok) throw new Error((await r.text()) || r.status);
+  return r.json();
+}
+function login(msg) {
+  main.innerHTML = `<div class="card"><h2>Enter the access code</h2><p class="mut">${esc(msg || "Ask whoever runs the application for the code.")}</p>
+    <form id="f"><input id="c" type="password" autocomplete="off" autofocus> <button>Open</button></form></div>`;
+  document.getElementById("f").onsubmit = (e) => { e.preventDefault(); code = document.getElementById("c").value.trim(); sessionStorage.setItem("code", code); show(); };
+}
+async function list() {
+  const ds = await get("/datasets"); current = null;
+  main.innerHTML = ds.length ? `<div class="card"><table><thead><tr><th>Name</th><th>Source</th><th>Last run</th><th>Result</th></tr></thead><tbody>${ds.map((d) =>
+    `<tr class="click" data-id="${d.id}"><td>${esc(d.name)}</td><td>${d.pg ? "PostgreSQL" : "upload / runner"}</td><td>${when(d.at)}${d.rows != null ? ` <span class="mut">(${d.rows.toLocaleString()} rows${d.sampled ? ", sample" : ""})</span>` : ""}</td>
+    <td>${d.overdue ? '<span class="badge bad">overdue</span>' : ""}${d.at ? result(d) : '<span class="badge">no runs</span>'}</td></tr>`).join("")}</tbody></table></div>` : '<div class="card">No datasets yet.</div>';
+  main.querySelectorAll("tr.click").forEach((tr) => tr.onclick = () => detail(+tr.dataset.id, ds.find((d) => d.id === +tr.dataset.id)));
+}
+async function detail(id, d) {
+  const runs = await get(`/datasets/${id}/runs`); current = [id, d];
+  main.innerHTML = `<p><button class="ghost" id="back">All datasets</button></p><div class="card"><h2>${esc(d.name)}</h2>${runs.length ? `<table><thead><tr><th>When</th><th>Rows</th><th>Result</th></tr></thead><tbody>${runs.map((r) =>
+    `<tr><td>${when(r.at)}</td><td>${r.rows?.toLocaleString() ?? "-"}${r.sampled ? ' <span class="mut">sample</span>' : ""}</td><td>${result(r)}</td></tr>`).join("")}</tbody></table>` : '<p class="mut">No runs yet.</p>'}</div>`;
+  document.getElementById("back").onclick = show;
+}
+async function show() {
+  if (!code) return login();
+  try { await list(); document.getElementById("stamp").textContent = "read-only view, updated " + new Date().toLocaleTimeString(); }
+  catch (e) { e.message === "auth" ? login("That code was not accepted.") : (main.innerHTML = `<div class="card"><span class="badge bad">unavailable</span> ${esc(e.message)}</div>`); }
+}
+setInterval(async () => { if (!code) return; try { current ? await detail(...current) : await list(); document.getElementById("stamp").textContent = "read-only view, updated " + new Date().toLocaleTimeString(); } catch {} }, 30000);
+show();
+</script>
+</body>
+</html>

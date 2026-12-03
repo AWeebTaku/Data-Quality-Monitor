@@ -1,0 +1,29 @@
+[package]
+name = "dqm-desktop"
+version = "0.1.0"
+description = "Set up and run Data Quality Monitor from a window"
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+postgres = "0.19"
+base64 = "0.22"
+rand = "0.8"
+dirs = "5"
+open = "5"
+percent-encoding = "2"
+url = "2"
+tiny_http = "0.12"
+ureq = { version = "2", features = ["json"] }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[profile.release]
+opt-level = "s"
+strip = true
