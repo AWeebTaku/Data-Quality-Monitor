@@ -9,21 +9,27 @@ dist/
 .pytest_cache/
 .ruff_cache/
 .mypy_cache/
+.hypothesis/
 .coverage
+.coverage.*
 htmlcov/
 
-# Node / Next.js (web/ and e2e/)
+# Node (web/, desktop/, e2e/)
 node_modules/
 .next/
 out/
+.vite/
+coverage/
 next-env.d.ts
 *.tsbuildinfo
+npm-debug.log*
 
-# Desktop app (desktop/src-tauri/.gitignore also ignores its own target/ and gen/)
+# Desktop app (desktop/.gitignore and desktop/src-tauri/.gitignore repeat the build folders)
+desktop/dist/
 desktop/src-tauri/target/
 desktop/src-tauri/gen/
 
-# Packages and installers built locally or by the release workflow
+# Installers and packages, built locally or by the release workflow
 packaging/arch/src/
 packaging/arch/pkg/
 *.pkg.tar.zst
@@ -32,6 +38,8 @@ packaging/arch/pkg/
 *.rpm
 *.msi
 *.dmg
+*.app.tar.gz
+*.exe
 
 # Output the tools write
 dqm_state.json

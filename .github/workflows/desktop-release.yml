@@ -61,8 +61,37 @@ jobs:
         with:
           projectPath: desktop
           tagName: ${{ github.ref_name }}
-          releaseName: "Data Quality Monitor desktop ${{ github.ref_name }}"
-          releaseBody: "Installers for Windows, macOS and Linux (.deb, .rpm, .AppImage, Arch package). The app checks what your computer needs and installs the rest."
+          releaseName: "Data Quality Monitor Desktop"
+          releaseBody: |
+            Desktop app for Data Quality Monitor. It checks what your computer needs (uv, git, PostgreSQL), installs the rest, and sets up and manages the service for you.
+
+            ## Which file to download
+
+            | System | File | Install |
+            |---|---|---|
+            | Windows 10/11 (64-bit) | `.exe` or `.msi` | Double-click it. The `.msi` suits managed or silent installs. |
+            | macOS (Apple silicon and Intel) | `.dmg` | Open it and drag the app to Applications. |
+            | Debian, Ubuntu, Mint | `.deb` | `sudo apt install ./*.deb` |
+            | Fedora, RHEL, openSUSE | `.rpm` | `sudo dnf install ./*.rpm` |
+            | Arch, Manjaro | `.pkg.tar.zst` | `sudo pacman -U ./*.pkg.tar.zst` |
+            | Any other Linux | `.AppImage` | `chmod +x *.AppImage && ./*.AppImage` |
+
+            Linux builds are x86_64 only. Ignore `.app.tar.gz`; it is the macOS update bundle, not an installer.
+
+            ## First launch
+
+            The builds are not code-signed, so your system may warn you once.
+
+            - **Windows:** SmartScreen shows "Windows protected your PC". Choose **More info**, then **Run anyway**.
+            - **macOS:** right-click the app, choose **Open**, then **Open** again. If it says the app is damaged, run `xattr -cr "/Applications/Data Quality Monitor.app"`.
+            - **Linux:** no warning. The AppImage needs FUSE 2 on some distributions (`libfuse2` on Ubuntu 22.04+).
+
+            The app opens on the Overview page and walks you through each setup step. Installing PostgreSQL or other tools asks for your password through the system prompt, and shows the exact command first.
+
+            ## Notes
+
+            - Your data stays on your computer. The service only receives summaries and issues, never rows.
+            - To remove the app, use Add or Remove Programs (Windows), drag it to the Bin (macOS), or your package manager (`apt remove`, `dnf remove`, `pacman -R dqm-desktop`).
           releaseDraft: true
           args: ${{ matrix.args }}
 
